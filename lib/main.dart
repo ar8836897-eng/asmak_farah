@@ -1,0 +1,50 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'screens/home_shell.dart';
+import 'state/shop_store.dart';
+import 'theme/app_theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final store = ShopStore();
+  await store.load();
+  runApp(AsmakFarahApp(store: store));
+}
+
+class AsmakFarahApp extends StatelessWidget {
+  final ShopStore store;
+  const AsmakFarahApp({super.key, required this.store});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        final s = store.settings;
+        return MaterialApp(
+          title: s.shopName,
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: AppTheme.buildTheme(
+            darkMode: false,
+            primaryColorValue: s.primaryColorValue,
+          ),
+          darkTheme: AppTheme.buildTheme(
+            darkMode: true,
+            primaryColorValue: s.primaryColorValue,
+          ),
+          themeMode: s.darkMode ? ThemeMode.dark : ThemeMode.light,
+          builder: (context, child) {
+            return Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: HomeShell(store: store),
+        );
+      },
+    );
+  }
+}
