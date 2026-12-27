@@ -1,0 +1,53 @@
+name: Build and release Android APK
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Copy APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk "asmak_farah-${{ github.ref_name }}.apk"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            "asmak_farah-${{ github.ref_name }}.apk" \
+            --repo "${{ github.repository }}" \
+            --title "أسماك فرح ${{ github.ref_name }}" \
+            --notes "إصدار جديد يتضمن الحجز والدفع التحويلي بفودافون كاش."
