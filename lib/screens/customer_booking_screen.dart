@@ -5,6 +5,7 @@ import '../services/format_helpers.dart';
 import '../state/shop_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
+import 'booking_chat_screen.dart';
 import 'sales_screen.dart';
 
 class CustomerBookingScreen extends StatefulWidget {
@@ -37,6 +38,13 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('واجهة حجز ${store.settings.shopName}'),
+        actions: [
+          IconButton(
+            tooltip: 'محادثات حجوزاتي',
+            icon: const Icon(Icons.chat_bubble_outline_rounded),
+            onPressed: () => _openBookingChats(context, store),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -211,6 +219,78 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
                   label: Text(
                     'إتمام الحجز (${_cart.length}) • ${formatMoney(_cartTotal, c)}',
                   ),
+                ),
+              ),
+            ),
+    );
+  }
+
+  Future<void> _openBookingChats(
+    BuildContext context,
+    ShopStore store,
+  ) async {
+    final bookings =
+              store.bookings.where((b) => b.source == 'customer').toList();
+    if (!context.mounted) return;
+    await showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            showDragHandle: true,
+            builder: (ctx) => SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'محادثات حجوزاتي',
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                    ),
+                    const SizedBox(height: 10),
+                    if (bookings.isEmpty)
+                      const EmptyStateCard(
+                        icon: Icons.chat_bubble_outline_rounded,
+                        title: 'لا توجد محادثات بعد',
+                        subtitle: 'أرسل حجزاً أولاً، ثم يمكنك التواصل حوله',
+                      )
+                    else
+                      ...bookings.take(8).map(
+                            (booking) => Card(
+                              child: ListTile(
+                                leading: const CircleAvatar(
+                                  child: Icon(Icons.chat_rounded),
+                                ),
+                                title: Text(
+                                  '#${booking.bookingNumber} • ${booking.customerName}',
+                                ),
+                                subtitle: Text(
+                                  booking.messages.isEmpty
+                                      ? 'ابدأ المحادثة'
+                                      : booking.messages.last.text,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                trailing: const Icon(
+                                  Icons.chevron_left_rounded,
+                                ),
+                                onTap: () {
+                                  Navigator.pop(ctx);
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => BookingChatScreen(
+                                        store: store,
+                                        booking: booking,
+                                        sender: 'customer',
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                  ],
                 ),
               ),
             ),
@@ -425,6 +505,18 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
         title: 'تأكيد الحجز #${booking.bookingNumber}',
         text: store.buildBookingReceipt(booking),
       );
+      if (context.mounted) {
+        await Navigator.push<void>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BookingChatScreen(
+              store: store,
+              booking: booking,
+              sender: 'customer',
+            ),
+          ),
+        );
+      }
     }
   }
 }

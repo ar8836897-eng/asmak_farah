@@ -91,6 +91,24 @@ void main() {
         store.bookings.firstWhere((b) => b.id == booking.id).status,
         BookingStatus.completed,
       );
+
+      await store.addBookingMessage(
+        bookingId: booking.id,
+        text: 'متى يكون الطلب جاهزاً؟',
+        sender: 'customer',
+      );
+      await store.addBookingMessage(
+        bookingId: booking.id,
+        text: 'سيكون جاهزاً اليوم مساءً',
+        sender: 'shop',
+      );
+      expect(
+        store.bookings
+            .firstWhere((b) => b.id == booking.id)
+            .messages
+            .length,
+        2,
+      );
     });
   });
 

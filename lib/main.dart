@@ -8,6 +8,13 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final store = ShopStore();
   await store.load();
+  await store.enableOnlineBookings(
+    projectId: const String.fromEnvironment('FIREBASE_PROJECT_ID'),
+    apiKey: const String.fromEnvironment('FIREBASE_API_KEY'),
+    appId: const String.fromEnvironment('FIREBASE_APP_ID'),
+    messagingSenderId:
+        const String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID'),
+  );
   runApp(AsmakFarahApp(store: store));
 }
 

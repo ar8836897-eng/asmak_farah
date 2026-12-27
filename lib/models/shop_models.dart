@@ -536,6 +536,35 @@ extension BookingStatusX on BookingStatus {
   }
 }
 
+class BookingMessage {
+  final String id;
+  final String text;
+  final String sender; // 'customer' or 'shop'
+  final DateTime createdAt;
+
+  const BookingMessage({
+    required this.id,
+    required this.text,
+    required this.sender,
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'text': text,
+        'sender': sender,
+        'createdAt': createdAt.toIso8601String(),
+      };
+
+  factory BookingMessage.fromJson(Map<String, dynamic> json) => BookingMessage(
+        id: json['id'] as String? ?? '',
+        text: json['text'] as String? ?? '',
+        sender: json['sender'] as String? ?? 'customer',
+        createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+            DateTime.now(),
+      );
+}
+
 class BookingRecord {
   final String id;
   final int bookingNumber;
@@ -553,6 +582,7 @@ class BookingRecord {
   final String paymentPhone;
   final DateTime createdAt;
   final String? convertedSaleId;
+  final List<BookingMessage> messages;
 
   const BookingRecord({
     required this.id,
@@ -571,6 +601,7 @@ class BookingRecord {
     this.paymentPhone = '',
     required this.createdAt,
     this.convertedSaleId,
+    this.messages = const [],
   });
 
   double get fishSubtotal => items.fold(0.0, (s, e) => s + e.lineFishTotal);
@@ -588,6 +619,7 @@ class BookingRecord {
     String? paymentStatus,
     String? paymentReference,
     String? paymentPhone,
+    List<BookingMessage>? messages,
   }) =>
       BookingRecord(
         id: id,
@@ -606,6 +638,7 @@ class BookingRecord {
         paymentPhone: paymentPhone ?? this.paymentPhone,
         createdAt: createdAt,
         convertedSaleId: convertedSaleId ?? this.convertedSaleId,
+        messages: messages ?? this.messages,
       );
 
   Map<String, dynamic> toJson() => {
@@ -625,6 +658,7 @@ class BookingRecord {
         'paymentPhone': paymentPhone,
         'createdAt': createdAt.toIso8601String(),
         'convertedSaleId': convertedSaleId,
+        'messages': messages.map((e) => e.toJson()).toList(),
       };
 
   factory BookingRecord.fromJson(Map<String, dynamic> json) => BookingRecord(
@@ -647,6 +681,9 @@ class BookingRecord {
         createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
             DateTime.now(),
         convertedSaleId: json['convertedSaleId'] as String?,
+        messages: (json['messages'] as List<dynamic>? ?? [])
+            .map((e) => BookingMessage.fromJson(e as Map<String, dynamic>))
+            .toList(),
       );
 }
 

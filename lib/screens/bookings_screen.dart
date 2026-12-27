@@ -5,6 +5,7 @@ import '../services/format_helpers.dart';
 import '../state/shop_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
+import 'booking_chat_screen.dart';
 import 'sales_screen.dart';
 
 class BookingsScreen extends StatefulWidget {
@@ -179,6 +180,26 @@ class _BookingsScreenState extends State<BookingsScreen> {
                               const Divider(height: 20),
                               Row(
                                 children: [
+                                  IconButton(
+                                    tooltip: 'محادثة العميل',
+                                    icon: Badge(
+                                      isLabelVisible: b.messages.isNotEmpty &&
+                                          b.messages.last.sender == 'customer',
+                                      child: const Icon(
+                                        Icons.chat_bubble_outline_rounded,
+                                      ),
+                                    ),
+                                    onPressed: () => Navigator.push(
+                                      ctx,
+                                      MaterialPageRoute(
+                                        builder: (_) => BookingChatScreen(
+                                          store: store,
+                                          booking: b,
+                                          sender: 'shop',
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                   if (b.paymentMethod == 'vodafone_cash' &&
                                       b.paymentStatus != 'paid')
                                     IconButton(

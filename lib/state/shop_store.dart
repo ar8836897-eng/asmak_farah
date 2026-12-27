@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/shop_models.dart';
 import '../services/format_helpers.dart';
+import '../services/booking_sync_service.dart';
 
 class ShopStore extends ChangeNotifier {
   static const String _storageKey = 'asmak_farah_state_v1';
@@ -26,6 +27,7 @@ class ShopStore extends ChangeNotifier {
   List<SaleRecord> _sales = [];
   List<ExpenseRecord> _expenses = [];
   List<BookingRecord> _bookings = [];
+  BookingSyncService? _bookingSync;
 
   ShopSettings get settings => _settings;
   List<FishCategory> get fishCategories => List.unmodifiable(_fishCategories);
@@ -160,6 +162,27 @@ class ShopStore extends ChangeNotifier {
     }
     _loaded = true;
     notifyListeners();
+  }
+
+  Future<void> enableOnlineBookings({
+    required String projectId,
+    required String apiKey,
+    required String appId,
+    required String messagingSenderId,
+  }) async {
+    _bookingSync = await BookingSyncService.initialize(
+      store: this,
+      projectId: projectId,
+      apiKey: apiKey,
+      appId: appId,
+      messagingSenderId: messagingSenderId,
+    );
+  }
+
+  void applyCloudBookings(List<BookingRecord> bookings) {
+    _bookings = bookings;
+    notifyListeners();
+    _persist();
   }
 
   void _loadFromJson(Map<String, dynamic> json) {
@@ -834,6 +857,7 @@ class ShopStore extends ChangeNotifier {
     );
     notifyListeners();
     await _persist();
+    await _bookingSync?.upsert(record);
     return record;
   }
 
@@ -843,6 +867,7 @@ class ShopStore extends ChangeNotifier {
     _bookings[idx] = _bookings[idx].copyWith(status: status);
     notifyListeners();
     await _persist();
+    await _bookingSync?.upsert(_bookings[idx]);
   }
 
   Future<void> updateBookingPayment(
@@ -855,12 +880,36 @@ class ShopStore extends ChangeNotifier {
         _bookings[idx].copyWith(paymentStatus: paymentStatus);
     notifyListeners();
     await _persist();
+    await _bookingSync?.upsert(_bookings[idx]);
+  }
+
+  Future<void> addBookingMessage({
+    required String bookingId,
+    required String text,
+    required String sender,
+  }) async {
+    final idx = _bookings.indexWhere((e) => e.id == bookingId);
+    if (idx < 0) return;
+    final message = BookingMessage(
+      id: newId('message'),
+      text: text.trim(),
+      sender: sender == 'shop' ? 'shop' : 'customer',
+      createdAt: DateTime.now(),
+    );
+    if (message.text.isEmpty) return;
+    final messages = List<BookingMessage>.from(_bookings[idx].messages)
+      ..add(message);
+    _bookings[idx] = _bookings[idx].copyWith(messages: messages);
+    notifyListeners();
+    await _persist();
+    await _bookingSync?.upsert(_bookings[idx]);
   }
 
   Future<void> deleteBooking(String id) async {
     _bookings.removeWhere((e) => e.id == id);
     notifyListeners();
     await _persist();
+    await _bookingSync?.delete(id);
   }
 
   Future<SaleRecord?> convertBookingToSale(
