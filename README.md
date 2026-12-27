@@ -32,12 +32,14 @@ flutter build apk --release
 
 ## تفعيل الحجوزات والمحادثات أونلاين عبر Firebase
 
-1. أنشئ مشروعًا في Firebase Console.
-2. فعّل Anonymous Authentication.
-3. أنشئ تطبيقًا ويبًا وانسخ: `Project ID` و`API Key` و`App ID` و`Messaging Sender ID`.
-4. أضف هذه القيم كـ GitHub Actions secrets بالاسماء التالية:
+1. فعّل **Anonymous** و**Email/Password** في Firebase Authentication.
+2. أنشئ Cloud Firestore وانشر قواعد `firestore.rules`.
+3. أضف حساب المالك في Firebase Authentication.
+4. أنشئ في Firestore مستندًا يدويًا بالمسار `shops/asmak-farah/owners/{OWNER_UID}`، حيث `{OWNER_UID}` هو UID لحساب المالك. لا تضع بيانات اعتماد إدارية في التطبيق.
+5. أنشئ تطبيق Web في مشروع Firebase، ثم أضف هذه القيم كـ GitHub Actions secrets:
    - `FIREBASE_PROJECT_ID`
    - `FIREBASE_API_KEY`
    - `FIREBASE_APP_ID`
    - `FIREBASE_MESSAGING_SENDER_ID`
-5. انشر قواعد الملف `firestore.rules` إلى Firestore.
+
+تظهر صفحة حجز العميل افتراضيًا؛ يسجّل المالك دخوله من زر **دخول المالك**. يرى العميل حجوزاته فقط، بينما يستطيع حساب المالك المعتمد عرض الطلبات وتحديث حالاتها.

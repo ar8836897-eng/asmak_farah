@@ -40,6 +40,21 @@ void main() {
   });
 
   group('ShopStore', () {
+    test('booking customer ownership survives JSON serialization', () {
+      final booking = BookingRecord(
+        id: 'booking-test',
+        bookingNumber: 1,
+        items: const [],
+        customerName: 'عميل اختبار',
+        customerUid: 'customer-uid',
+        createdAt: DateTime.utc(2026, 1, 1),
+      );
+
+      final restored = BookingRecord.fromJson(booking.toJson());
+
+      expect(restored.customerUid, 'customer-uid');
+    });
+
     test('seeds demo data and supports CRUD and booking conversion', () async {
       final store = ShopStore();
       await store.load();

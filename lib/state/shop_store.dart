@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -28,6 +29,13 @@ class ShopStore extends ChangeNotifier {
   List<ExpenseRecord> _expenses = [];
   List<BookingRecord> _bookings = [];
   BookingSyncService? _bookingSync;
+
+  @override
+  void dispose() {
+    final sync = _bookingSync;
+    if (sync != null) unawaited(sync.dispose());
+    super.dispose();
+  }
 
   ShopSettings get settings => _settings;
   List<FishCategory> get fishCategories => List.unmodifiable(_fishCategories);
@@ -183,6 +191,26 @@ class ShopStore extends ChangeNotifier {
     _bookings = bookings;
     notifyListeners();
     _persist();
+  }
+
+  Future<bool> isCloudOwner(String uid) async {
+    try {
+      return await _bookingSync?.isOwner(uid) ?? false;
+    } catch (error) {
+      debugPrint('Unable to verify owner access: $error');
+      return false;
+    }
+  }
+
+  Future<void> signInOwner({
+    required String email,
+    required String password,
+  }) async {
+    final sync = _bookingSync;
+    if (sync == null) {
+      throw StateError('Firebase is not configured for this app.');
+    }
+    await sync.signInOwner(email: email, password: password);
   }
 
   void _loadFromJson(Map<String, dynamic> json) {

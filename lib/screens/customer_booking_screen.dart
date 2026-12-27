@@ -6,6 +6,7 @@ import '../state/shop_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import 'booking_chat_screen.dart';
+import 'owner_login_screen.dart';
 import 'sales_screen.dart';
 
 class CustomerBookingScreen extends StatefulWidget {
@@ -39,6 +40,16 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
       appBar: AppBar(
         title: Text('واجهة حجز ${store.settings.shopName}'),
         actions: [
+          IconButton(
+            tooltip: 'دخول المالك',
+            icon: const Icon(Icons.admin_panel_settings_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => OwnerLoginScreen(store: store),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'محادثات حجوزاتي',
             icon: const Icon(Icons.chat_bubble_outline_rounded),

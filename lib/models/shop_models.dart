@@ -583,6 +583,7 @@ class BookingRecord {
   final DateTime createdAt;
   final String? convertedSaleId;
   final List<BookingMessage> messages;
+  final String customerUid;
 
   const BookingRecord({
     required this.id,
@@ -602,6 +603,7 @@ class BookingRecord {
     required this.createdAt,
     this.convertedSaleId,
     this.messages = const [],
+    this.customerUid = '',
   });
 
   double get fishSubtotal => items.fold(0.0, (s, e) => s + e.lineFishTotal);
@@ -620,6 +622,7 @@ class BookingRecord {
     String? paymentReference,
     String? paymentPhone,
     List<BookingMessage>? messages,
+    String? customerUid,
   }) =>
       BookingRecord(
         id: id,
@@ -639,6 +642,7 @@ class BookingRecord {
         createdAt: createdAt,
         convertedSaleId: convertedSaleId ?? this.convertedSaleId,
         messages: messages ?? this.messages,
+        customerUid: customerUid ?? this.customerUid,
       );
 
   Map<String, dynamic> toJson() => {
@@ -659,6 +663,7 @@ class BookingRecord {
         'createdAt': createdAt.toIso8601String(),
         'convertedSaleId': convertedSaleId,
         'messages': messages.map((e) => e.toJson()).toList(),
+        'customerUid': customerUid,
       };
 
   factory BookingRecord.fromJson(Map<String, dynamic> json) => BookingRecord(
@@ -684,6 +689,7 @@ class BookingRecord {
         messages: (json['messages'] as List<dynamic>? ?? [])
             .map((e) => BookingMessage.fromJson(e as Map<String, dynamic>))
             .toList(),
+        customerUid: json['customerUid'] as String? ?? '',
       );
 }
 

@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 
+import 'screens/customer_booking_screen.dart';
 import 'screens/home_shell.dart';
 import 'state/shop_store.dart';
 import 'theme/app_theme.dart';
@@ -12,8 +15,8 @@ Future<void> main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
-  } catch (_) {
-    // The app remains usable offline until Firebase web configuration is added.
+  } catch (error) {
+    debugPrint('Firebase initialization unavailable: $error');
   }
   final store = ShopStore();
   await store.load();
@@ -58,7 +61,40 @@ class AsmakFarahApp extends StatelessWidget {
               child: child ?? const SizedBox.shrink(),
             );
           },
-          home: HomeShell(store: store),
+          home: _AppHome(store: store),
+        );
+      },
+    );
+  }
+}
+
+class _AppHome extends StatelessWidget {
+  final ShopStore store;
+
+  const _AppHome({required this.store});
+
+  @override
+  Widget build(BuildContext context) {
+    if (Firebase.apps.isEmpty) {
+      return kIsWeb
+          ? CustomerBookingScreen(store: store)
+          : HomeShell(store: store);
+    }
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.userChanges(),
+      builder: (context, snapshot) {
+        final user = snapshot.data;
+        if (user == null) {
+          return CustomerBookingScreen(store: store);
+        }
+        return FutureBuilder<bool>(
+          future: store.isCloudOwner(user.uid),
+          builder: (context, ownerSnapshot) {
+            if (ownerSnapshot.data == true) {
+              return HomeShell(store: store);
+            }
+            return CustomerBookingScreen(store: store);
+          },
         );
       },
     );

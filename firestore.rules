@@ -2,8 +2,48 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/shops/asmak-farah/owners/$(request.auth.uid));
+    }
+
+    function ownsBooking() {
+      return signedIn() &&
+        resource.data.customerUid == request.auth.uid;
+    }
+
+    function validCustomerBooking() {
+      return signedIn() &&
+        request.auth.token.firebase.sign_in_provider == 'anonymous' &&
+        request.resource.data.customerUid == request.auth.uid &&
+        request.resource.data.source == 'customer' &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.messages.size() == 0;
+    }
+
+    function customerMessageAppend() {
+      let messages = request.resource.data.messages;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['messages']) &&
+        messages.size() == resource.data.messages.size() + 1 &&
+        messages[messages.size() - 1].sender == 'customer' &&
+        messages[messages.size() - 1].text is string &&
+        messages[messages.size() - 1].text.size() <= 1000;
+    }
+
+    match /shops/asmak-farah/owners/{ownerUid} {
+      allow get: if signedIn() && request.auth.uid == ownerUid;
+      allow list, create, update, delete: if false;
+    }
+
     match /shops/asmak-farah/bookings/{bookingId} {
-      allow read, create, update, delete: if request.auth != null;
+      allow read: if isOwner() || ownsBooking();
+      allow create: if isOwner() || validCustomerBooking();
+      allow update: if isOwner() || (ownsBooking() && customerMessageAppend());
+      allow delete: if isOwner();
     }
 
     match /{document=**} {

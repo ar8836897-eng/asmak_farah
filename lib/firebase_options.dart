@@ -3,6 +3,11 @@ import 'package:flutter/foundation.dart';
 
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'Firebase web configuration must be supplied at build time.',
+      );
+    }
     if (defaultTargetPlatform == TargetPlatform.android) {
       return android;
     }
