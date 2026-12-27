@@ -1,0 +1,12 @@
+{
+  "name": "أسماك فرح",
+  "short_name": "أسماك فرح",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#11546E",
+  "description": "إدارة مبيعات وحجوزات أسماك فرح",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": []
+}
