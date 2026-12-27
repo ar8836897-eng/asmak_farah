@@ -222,6 +222,9 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
     final phoneCtrl = TextEditingController();
     final pickupCtrl = TextEditingController();
     final notesCtrl = TextEditingController();
+    final paymentPhoneCtrl = TextEditingController();
+    final paymentReferenceCtrl = TextEditingController();
+    String paymentMethod = 'cash';
     final c = store.settings.currencySymbol;
 
     final booking = await showModalBottomSheet<BookingRecord>(
@@ -302,6 +305,58 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
                         labelText: 'ملاحظات إضافية (تتبيلة، تقطيع...)'),
                   ),
                   const SizedBox(height: 12),
+                  const Text(
+                    'طريقة الدفع',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  RadioListTile<String>(
+                    contentPadding: EdgeInsets.zero,
+                    value: 'cash',
+                    groupValue: paymentMethod,
+                    title: const Text('الدفع عند الاستلام'),
+                    onChanged: (value) {
+                      setSheetState(() => paymentMethod = value ?? 'cash');
+                    },
+                  ),
+                  RadioListTile<String>(
+                    contentPadding: EdgeInsets.zero,
+                    value: 'vodafone_cash',
+                    groupValue: paymentMethod,
+                    title: const Text('تحويل فودافون كاش'),
+                    onChanged: (value) {
+                      setSheetState(
+                          () => paymentMethod = value ?? 'vodafone_cash');
+                    },
+                  ),
+                  if (paymentMethod == 'vodafone_cash') ...[
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.account_balance_wallet_rounded),
+                        title: const Text('رقم محفظة فودافون كاش'),
+                        subtitle: Text(
+                          store.settings.vodafoneCashNumber.isNotEmpty
+                              ? store.settings.vodafoneCashNumber
+                              : 'لم يتم ضبط رقم المحفظة',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: paymentPhoneCtrl,
+                      keyboardType: TextInputType.phone,
+                      decoration: const InputDecoration(
+                        labelText: 'رقم المحفظة التي حوّلت منها *',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: paymentReferenceCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'رقم عملية التحويل *',
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
                   Text(
                     'الإجمالي التقديري: ${formatMoney(_cartTotal, c)}',
                     textAlign: TextAlign.center,
@@ -317,6 +372,14 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
                             isError: true);
                         return;
                       }
+                      if (paymentMethod == 'vodafone_cash' &&
+                          (paymentPhoneCtrl.text.trim().isEmpty ||
+                              paymentReferenceCtrl.text.trim().isEmpty ||
+                              store.settings.vodafoneCashNumber.isEmpty)) {
+                        showSnack(ctx, 'أدخل رقم المحفظة ورقم العملية',
+                            isError: true);
+                        return;
+                      }
                       final b = await store.addBooking(
                         items: List.from(_cart),
                         customerName: nameCtrl.text,
@@ -324,6 +387,12 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
                         pickupTime: pickupCtrl.text,
                         notes: notesCtrl.text,
                         source: 'customer',
+                        paymentMethod: paymentMethod,
+                        paymentStatus: paymentMethod == 'vodafone_cash'
+                            ? 'pending'
+                            : 'unpaid',
+                        paymentPhone: paymentPhoneCtrl.text,
+                        paymentReference: paymentReferenceCtrl.text,
                       );
                       if (ctx.mounted) Navigator.pop(ctx, b);
                     },
@@ -342,6 +411,8 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
     phoneCtrl.dispose();
     pickupCtrl.dispose();
     notesCtrl.dispose();
+    paymentPhoneCtrl.dispose();
+    paymentReferenceCtrl.dispose();
 
     if (booking != null && context.mounted) {
       setState(() => _cart.clear());

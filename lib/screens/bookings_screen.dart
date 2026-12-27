@@ -164,11 +164,35 @@ class _BookingsScreenState extends State<BookingsScreen> {
                                       label: 'عربون ${formatMoney(b.deposit, c)}',
                                       color: AppTheme.profitGreen,
                                     ),
+                                  if (b.paymentMethod == 'vodafone_cash')
+                                    StatusBadge(
+                                      label: b.paymentStatus == 'paid'
+                                          ? 'فودافون كاش • مؤكد'
+                                          : 'فودافون كاش • بانتظار التحقق',
+                                      color: b.paymentStatus == 'paid'
+                                          ? AppTheme.profitGreen
+                                          : AppTheme.warningAmber,
+                                      icon: Icons.account_balance_wallet_rounded,
+                                    ),
                                 ],
                               ),
                               const Divider(height: 20),
                               Row(
                                 children: [
+                                  if (b.paymentMethod == 'vodafone_cash' &&
+                                      b.paymentStatus != 'paid')
+                                    IconButton(
+                                      tooltip: 'تأكيد التحويل',
+                                      icon: const Icon(
+                                        Icons.verified_rounded,
+                                        color: AppTheme.profitGreen,
+                                      ),
+                                      onPressed: () =>
+                                          store.updateBookingPayment(
+                                        b.id,
+                                        paymentStatus: 'paid',
+                                      ),
+                                    ),
                                   IconButton(
                                     tooltip: 'مشاركة تفاصيل الحجز',
                                     icon: const Icon(Icons.share_rounded),

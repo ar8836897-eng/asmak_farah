@@ -18,6 +18,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late TextEditingController _addressCtrl;
   late TextEditingController _currencyCtrl;
   late TextEditingController _footerCtrl;
+  late TextEditingController _vodafoneCashCtrl;
   late TextEditingController _pinCtrl;
 
   @override
@@ -29,6 +30,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _addressCtrl = TextEditingController(text: s.address);
     _currencyCtrl = TextEditingController(text: s.currencySymbol);
     _footerCtrl = TextEditingController(text: s.receiptFooter);
+    _vodafoneCashCtrl =
+        TextEditingController(text: s.vodafoneCashNumber);
     _pinCtrl = TextEditingController(text: s.ownerPin);
   }
 
@@ -39,6 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _addressCtrl.dispose();
     _currencyCtrl.dispose();
     _footerCtrl.dispose();
+    _vodafoneCashCtrl.dispose();
     _pinCtrl.dispose();
     super.dispose();
   }
@@ -53,6 +57,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       currencySymbol:
           _currencyCtrl.text.trim().isEmpty ? 'ر.س' : _currencyCtrl.text.trim(),
       receiptFooter: _footerCtrl.text.trim(),
+      vodafoneCashNumber: _vodafoneCashCtrl.text.trim(),
       ownerPin:
           _pinCtrl.text.trim().isEmpty ? s.ownerPin : _pinCtrl.text.trim(),
     ));
@@ -166,6 +171,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     maxLines: 2,
                     decoration: const InputDecoration(
                         labelText: 'تذييل الفاتورة / رسالة الشكر'),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _vodafoneCashCtrl,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      labelText: 'رقم محفظة فودافون كاش',
+                      prefixIcon: Icon(Icons.account_balance_wallet_rounded),
+                    ),
                   ),
                   const SizedBox(height: 12),
                   ElevatedButton.icon(
