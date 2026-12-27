@@ -39,3 +39,10 @@ flutter build apk --release
 5. أنشئ تطبيق Web في مشروع Firebase، وأضف `App ID` الظاهر في إعداداته كـ GitHub Actions secret باسم `FIREBASE_APP_ID`.
 
 تظهر صفحة حجز العميل افتراضيًا؛ يسجّل المالك دخوله من زر **دخول المالك**. يرى العميل حجوزاته فقط، بينما يستطيع حساب المالك المعتمد عرض الطلبات وتحديث حالاتها.
+
+## توقيع APK للإصدار
+
+يستخدم بناء APK مفتاح إصدار ثابتًا، ولا يوقّع إصدارات الإنتاج بمفتاح debug. خزّن المفتاح وكلمات مروره كـ GitHub Actions secrets:
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, و`ANDROID_KEY_PASSWORD`.
+يعرض سير الإصدار بصمتي SHA-1 وSHA-256 في سجل البناء؛ أضفهما إلى إعداد تطبيق Android في Firebase ثم نزّل `google-services.json` المحدّث.
+لا ترفع ملف keystore أو كلمات مروره إلى المستودع.

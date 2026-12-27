@@ -30,8 +30,17 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Validate Android Gradle configuration
+        run: cd android && ./gradlew :app:help --quiet
 
       - name: Analyze
         run: flutter analyze
