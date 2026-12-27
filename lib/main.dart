@@ -1,11 +1,20 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import 'screens/home_shell.dart';
 import 'state/shop_store.dart';
 import 'theme/app_theme.dart';
+import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (_) {
+    // The app remains usable offline until Firebase web configuration is added.
+  }
   final store = ShopStore();
   await store.load();
   await store.enableOnlineBookings(

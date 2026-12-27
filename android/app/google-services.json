@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "53508478250",
+    "project_id": "farah-fish-74a5f",
+    "storage_bucket": "farah-fish-74a5f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:53508478250:android:2dfcc5d8ef26a13a977a53",
+        "android_client_info": {
+          "package_name": "com.asmakfarah.asmak_farah"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAAKpKkAAefqX_Yvcw0ZsGPTBFykN7zy9w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
