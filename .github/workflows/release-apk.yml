@@ -2,6 +2,12 @@ name: Build and release Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        required: true
+        default: "v1.0.1"
+        type: string
   push:
     tags:
       - "v*"
@@ -12,6 +18,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -41,14 +49,14 @@ jobs:
         run: flutter build apk --release
 
       - name: Copy APK
-        run: cp build/app/outputs/flutter-apk/app-release.apk "asmak_farah-${{ github.ref_name }}.apk"
+        run: cp build/app/outputs/flutter-apk/app-release.apk "asmak_farah-${RELEASE_TAG}.apk"
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ github.ref_name }}" \
-            "asmak_farah-${{ github.ref_name }}.apk" \
+          gh release create "${RELEASE_TAG}" \
+            "asmak_farah-${RELEASE_TAG}.apk" \
             --repo "${{ github.repository }}" \
-            --title "أسماك فرح ${{ github.ref_name }}" \
+            --title "أسماك فرح ${RELEASE_TAG}" \
             --notes "إصدار جديد يتضمن الحجز والدفع التحويلي بفودافون كاش."
