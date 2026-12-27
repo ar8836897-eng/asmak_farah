@@ -309,24 +309,27 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
                     'طريقة الدفع',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
-                  RadioListTile<String>(
-                    contentPadding: EdgeInsets.zero,
-                    value: 'cash',
+                  RadioGroup<String>(
                     groupValue: paymentMethod,
-                    title: const Text('الدفع عند الاستلام'),
-                    onChanged: (value) {
-                      setSheetState(() => paymentMethod = value ?? 'cash');
-                    },
-                  ),
-                  RadioListTile<String>(
-                    contentPadding: EdgeInsets.zero,
-                    value: 'vodafone_cash',
-                    groupValue: paymentMethod,
-                    title: const Text('تحويل فودافون كاش'),
                     onChanged: (value) {
                       setSheetState(
-                          () => paymentMethod = value ?? 'vodafone_cash');
+                        () => paymentMethod = value ?? 'cash',
+                      );
                     },
+                    child: Column(
+                      children: [
+                        RadioListTile<String>(
+                          contentPadding: EdgeInsets.zero,
+                          value: 'cash',
+                          title: const Text('الدفع عند الاستلام'),
+                        ),
+                        RadioListTile<String>(
+                          contentPadding: EdgeInsets.zero,
+                          value: 'vodafone_cash',
+                          title: const Text('تحويل فودافون كاش'),
+                        ),
+                      ],
+                    ),
                   ),
                   if (paymentMethod == 'vodafone_cash') ...[
                     Card(
