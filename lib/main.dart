@@ -21,11 +21,10 @@ Future<void> main() async {
   final store = ShopStore();
   await store.load();
   await store.enableOnlineBookings(
-    projectId: const String.fromEnvironment('FIREBASE_PROJECT_ID'),
-    apiKey: const String.fromEnvironment('FIREBASE_API_KEY'),
-    appId: const String.fromEnvironment('FIREBASE_APP_ID'),
-    messagingSenderId:
-        const String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID'),
+    projectId: DefaultFirebaseOptions.projectId,
+    apiKey: DefaultFirebaseOptions.apiKey,
+    appId: DefaultFirebaseOptions.webAppId,
+    messagingSenderId: DefaultFirebaseOptions.messagingSenderId,
   );
   runApp(AsmakFarahApp(store: store));
 }

@@ -36,10 +36,6 @@ flutter build apk --release
 2. أنشئ Cloud Firestore وانشر قواعد `firestore.rules`.
 3. أضف حساب المالك في Firebase Authentication.
 4. أنشئ في Firestore مستندًا يدويًا بالمسار `shops/asmak-farah/owners/{OWNER_UID}`، حيث `{OWNER_UID}` هو UID لحساب المالك. لا تضع بيانات اعتماد إدارية في التطبيق.
-5. أنشئ تطبيق Web في مشروع Firebase، ثم أضف هذه القيم كـ GitHub Actions secrets:
-   - `FIREBASE_PROJECT_ID`
-   - `FIREBASE_API_KEY`
-   - `FIREBASE_APP_ID`
-   - `FIREBASE_MESSAGING_SENDER_ID`
+5. أنشئ تطبيق Web في مشروع Firebase، وأضف `App ID` الظاهر في إعداداته كـ GitHub Actions secret باسم `FIREBASE_APP_ID`.
 
 تظهر صفحة حجز العميل افتراضيًا؛ يسجّل المالك دخوله من زر **دخول المالك**. يرى العميل حجوزاته فقط، بينما يستطيع حساب المالك المعتمد عرض الطلبات وتحديث حالاتها.

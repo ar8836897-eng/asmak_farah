@@ -35,8 +35,10 @@ class BookingSyncService {
           options: FirebaseOptions(
             apiKey: apiKey,
             appId: appId,
+            authDomain: 'farah-fish-74a5f.firebaseapp.com',
             messagingSenderId: messagingSenderId,
             projectId: projectId,
+            storageBucket: 'farah-fish-74a5f.firebasestorage.app',
           ),
         );
       }
