@@ -804,6 +804,10 @@ class ShopStore extends ChangeNotifier {
     String notes = '',
     String source = 'shop',
     double deposit = 0,
+    String paymentMethod = 'cash',
+    String paymentStatus = 'unpaid',
+    String paymentReference = '',
+    String paymentPhone = '',
   }) async {
     final record = BookingRecord(
       id: newId('book'),
@@ -818,6 +822,10 @@ class ShopStore extends ChangeNotifier {
           : BookingStatus.confirmed,
       source: source,
       deposit: deposit < 0 ? 0 : deposit,
+      paymentMethod: paymentMethod,
+      paymentStatus: paymentStatus,
+      paymentReference: paymentReference.trim(),
+      paymentPhone: paymentPhone.trim(),
       createdAt: DateTime.now(),
     );
     _bookings.insert(0, record);
@@ -833,6 +841,18 @@ class ShopStore extends ChangeNotifier {
     final idx = _bookings.indexWhere((e) => e.id == id);
     if (idx < 0) return;
     _bookings[idx] = _bookings[idx].copyWith(status: status);
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> updateBookingPayment(
+    String id, {
+    required String paymentStatus,
+  }) async {
+    final idx = _bookings.indexWhere((e) => e.id == id);
+    if (idx < 0) return;
+    _bookings[idx] =
+        _bookings[idx].copyWith(paymentStatus: paymentStatus);
     notifyListeners();
     await _persist();
   }
@@ -939,6 +959,18 @@ class ShopStore extends ChangeNotifier {
     if (b.deposit > 0) {
       buf.writeln('العربون: ${formatMoney(b.deposit, c)}');
       buf.writeln('المتبقي: ${formatMoney(b.remaining, c)}');
+    }
+    if (b.paymentMethod == 'vodafone_cash') {
+      buf.writeln('الدفع: فودافون كاش');
+      buf.writeln(
+        'حالة الدفع: ${b.paymentStatus == 'paid' ? 'تم التأكيد' : 'بانتظار التحقق'}',
+      );
+      if (b.paymentPhone.isNotEmpty) {
+        buf.writeln('رقم المحفظة المرسل منها: ${b.paymentPhone}');
+      }
+      if (b.paymentReference.isNotEmpty) {
+        buf.writeln('رقم العملية: ${b.paymentReference}');
+      }
     }
     if (b.notes.isNotEmpty) buf.writeln('ملاحظات: ${b.notes}');
     if (_settings.phone.isNotEmpty) {

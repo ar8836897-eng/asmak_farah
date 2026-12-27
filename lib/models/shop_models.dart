@@ -547,6 +547,10 @@ class BookingRecord {
   final BookingStatus status;
   final String source; // 'customer' or 'shop'
   final double deposit;
+  final String paymentMethod;
+  final String paymentStatus;
+  final String paymentReference;
+  final String paymentPhone;
   final DateTime createdAt;
   final String? convertedSaleId;
 
@@ -561,6 +565,10 @@ class BookingRecord {
     this.status = BookingStatus.pending,
     this.source = 'shop',
     this.deposit = 0,
+    this.paymentMethod = 'cash',
+    this.paymentStatus = 'unpaid',
+    this.paymentReference = '',
+    this.paymentPhone = '',
     required this.createdAt,
     this.convertedSaleId,
   });
@@ -576,6 +584,10 @@ class BookingRecord {
     double? deposit,
     String? pickupTime,
     String? notes,
+    String? paymentMethod,
+    String? paymentStatus,
+    String? paymentReference,
+    String? paymentPhone,
   }) =>
       BookingRecord(
         id: id,
@@ -588,6 +600,10 @@ class BookingRecord {
         status: status ?? this.status,
         source: source,
         deposit: deposit ?? this.deposit,
+        paymentMethod: paymentMethod ?? this.paymentMethod,
+        paymentStatus: paymentStatus ?? this.paymentStatus,
+        paymentReference: paymentReference ?? this.paymentReference,
+        paymentPhone: paymentPhone ?? this.paymentPhone,
         createdAt: createdAt,
         convertedSaleId: convertedSaleId ?? this.convertedSaleId,
       );
@@ -603,6 +619,10 @@ class BookingRecord {
         'status': status.id,
         'source': source,
         'deposit': deposit,
+        'paymentMethod': paymentMethod,
+        'paymentStatus': paymentStatus,
+        'paymentReference': paymentReference,
+        'paymentPhone': paymentPhone,
         'createdAt': createdAt.toIso8601String(),
         'convertedSaleId': convertedSaleId,
       };
@@ -620,6 +640,10 @@ class BookingRecord {
         status: BookingStatusX.fromId(json['status'] as String?),
         source: json['source'] as String? ?? 'shop',
         deposit: (json['deposit'] as num?)?.toDouble() ?? 0,
+        paymentMethod: json['paymentMethod'] as String? ?? 'cash',
+        paymentStatus: json['paymentStatus'] as String? ?? 'unpaid',
+        paymentReference: json['paymentReference'] as String? ?? '',
+        paymentPhone: json['paymentPhone'] as String? ?? '',
         createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
             DateTime.now(),
         convertedSaleId: json['convertedSaleId'] as String?,
@@ -632,6 +656,7 @@ class ShopSettings {
   final String address;
   final String currencySymbol;
   final String receiptFooter;
+  final String vodafoneCashNumber;
   final bool darkMode;
   final int primaryColorValue;
   final bool ownerPinEnabled;
@@ -645,6 +670,7 @@ class ShopSettings {
     this.address = 'الواجهة البحرية - سوق السمك الطازج',
     this.currencySymbol = 'ر.س',
     this.receiptFooter = 'شكراً لتعاملكم مع أسماك فرح - نتطلع لخدمتكم دائماً',
+    this.vodafoneCashNumber = '00201011802941',
     this.darkMode = false,
     this.primaryColorValue = 0xFF11546E,
     this.ownerPinEnabled = false,
@@ -659,6 +685,7 @@ class ShopSettings {
     String? address,
     String? currencySymbol,
     String? receiptFooter,
+    String? vodafoneCashNumber,
     bool? darkMode,
     int? primaryColorValue,
     bool? ownerPinEnabled,
@@ -672,6 +699,7 @@ class ShopSettings {
         address: address ?? this.address,
         currencySymbol: currencySymbol ?? this.currencySymbol,
         receiptFooter: receiptFooter ?? this.receiptFooter,
+        vodafoneCashNumber: vodafoneCashNumber ?? this.vodafoneCashNumber,
         darkMode: darkMode ?? this.darkMode,
         primaryColorValue: primaryColorValue ?? this.primaryColorValue,
         ownerPinEnabled: ownerPinEnabled ?? this.ownerPinEnabled,
@@ -686,6 +714,7 @@ class ShopSettings {
         'address': address,
         'currencySymbol': currencySymbol,
         'receiptFooter': receiptFooter,
+        'vodafoneCashNumber': vodafoneCashNumber,
         'darkMode': darkMode,
         'primaryColorValue': primaryColorValue,
         'ownerPinEnabled': ownerPinEnabled,
@@ -701,6 +730,8 @@ class ShopSettings {
         currencySymbol: json['currencySymbol'] as String? ?? 'ر.س',
         receiptFooter: json['receiptFooter'] as String? ??
             'شكراً لتعاملكم مع أسماك فرح',
+        vodafoneCashNumber:
+            json['vodafoneCashNumber'] as String? ?? '00201011802941',
         darkMode: json['darkMode'] as bool? ?? false,
         primaryColorValue:
             (json['primaryColorValue'] as num?)?.toInt() ?? 0xFF11546E,
